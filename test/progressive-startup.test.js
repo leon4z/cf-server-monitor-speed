@@ -23,7 +23,7 @@ test('deferred homepage is authenticated and does not wait on realtime; default 
  const request=(query='',auth=true)=>new Request('https://example.com/api/servers'+query,{headers:auth?{Authorization:'Bearer '+token}:{}});
  const denied=await handleServersAPI(request('?realtime=deferred',false),env,site);assert.equal(denied.status,401);assert.equal(calls,0);
  const deferred=await handleServersAPI(request('?realtime=deferred'),env,site);assert.equal(deferred.status,200);assert.equal(calls,0);
- const body=await deferred.json();assert.equal(body.servers.length,2);assert.deepEqual(body.latestReportUpdates,[]);
+ const body=await deferred.json();assert.deepEqual(body.servers.map(server=>server.id),['visible-1']);assert.deepEqual(body.latestReportUpdates,[]);
  const ordinary=await handleServersAPI(request(),env,site);assert.equal(ordinary.status,200);assert.equal(calls,1);
  clearAllCaches();clearDashboardLatencyHistoryCache();
 });
@@ -37,7 +37,12 @@ test('snapshot WebSocket allowlist is trusted, visibility filtered and never cop
  await handleWebSocketUpgrade(req('https://example.com/api/ws'),env);assert.equal(forwarded.headers.get('X-CFSM-Snapshot-Ids'),null);
  const token=await generateToken(env,site);
  await handleWebSocketUpgrade(req('https://example.com/api/ws?snapshot=1',{Authorization:'Bearer '+token}),env);
+ assert.deepEqual(JSON.parse(forwarded.headers.get('X-CFSM-Snapshot-Ids')),['visible-1']);
+ site.app_password = 'fixture-app-password';
+ clearAllCaches();
+ await handleWebSocketUpgrade(req('https://example.com/api/ws?snapshot=1',{'X-App-Password':site.app_password}),env);
  assert.deepEqual(JSON.parse(forwarded.headers.get('X-CFSM-Snapshot-Ids')),['visible-1','hidden-1']);
+ delete site.app_password;
  site.is_public='false';clearAllCaches();assert.equal((await handleWebSocketUpgrade(req('https://example.com/api/ws?snapshot=1'),env)).status,401);clearAllCaches();
 });
 

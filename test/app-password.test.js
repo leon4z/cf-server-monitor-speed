@@ -206,6 +206,24 @@ test('公开站点：带 App 口令时列表包含隐藏服务器，无口令时
   assert.deepEqual((await appList.json()).servers.map(server => server.id).sort(), ['hidden-1', 'visible-1']);
 });
 
+test('私有站点：首页隐藏已标记的记录，登录用户仍可访问详情', async () => {
+  resetCaches();
+  const visible = createServer('visible-1');
+  const hidden = createServer('hidden-1', { isHidden: 1 });
+  const env = { DB: createDashboardDb([visible, hidden]) };
+  const sys = { is_public: 'false', show_three_net_details: 'false', jwt_secret: 'x'.repeat(32) };
+  const token = await generateToken(env, sys);
+  const headers = { Authorization: `Bearer ${token}` };
+
+  const dashboard = await handleServersAPI(createRequest('/api/servers?realtime=deferred', headers), env, sys);
+  assert.equal(dashboard.status, 200);
+  assert.deepEqual((await dashboard.json()).servers.map(server => server.id), ['visible-1']);
+
+  const detail = await handleServerAPI(createRequest('/api/server?id=hidden-1', headers), env, sys);
+  assert.equal(detail.status, 200);
+  assert.equal((await detail.json()).id, 'hidden-1');
+});
+
 test('save_settings 会校验并落库 app_password，非法长度直接拒绝', async () => {
   clearSiteSettingsCache();
   const db = createSettingsDb();

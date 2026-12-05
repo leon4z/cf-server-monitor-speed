@@ -211,7 +211,8 @@ export async function handleServerAPI(request, env, sys) {
 
 export async function handleServersAPI(request, env, sys) {
   const isLoggedIn = await checkAuth(request, env, sys);
-  const canViewPrivate = isLoggedIn || hasAppPasswordAccess(request, sys);
+  const appAccess = hasAppPasswordAccess(request, sys);
+  const canViewPrivate = isLoggedIn || appAccess;
   
   if (sys.is_public !== 'true' && !canViewPrivate) {
     return simpleAuthResponse();
@@ -221,7 +222,7 @@ export async function handleServersAPI(request, env, sys) {
   const historyOnly = Number.isSafeInteger(latencyAfter) && latencyAfter > 0;
   if (!historyOnly) markFrontendRealtimeActive();
 
-  const results = (await getAllServers(env.DB, canViewPrivate)).map(withoutPrivateServerFields);
+  const results = (await getAllServers(env.DB, appAccess)).map(withoutPrivateServerFields);
   const shouldIncludeLatencyHistory = sys.show_three_net_details === 'true';
   if (historyOnly) {
     if (!shouldIncludeLatencyHistory) return createSuccessResponse({ servers: [] });
