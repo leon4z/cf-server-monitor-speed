@@ -4,7 +4,8 @@ import { getPublicAssetUrl } from '../utils/config'
 import { currentLang, useTranslation } from '../utils/i18n'
 import { LATENCY_WINDOW, PING } from '../utils/constants'
 import { formatBillingPrice } from '../utils/server.js'
-import { getTrafficUsageBytes } from '../utils/traffic.js'
+import { getTrafficUsageBytes, getTrafficWarning } from '../utils/traffic.js'
+import { calcPingJitterMs } from '../utils/serverCardFormat.js'
 export { getTrafficUsageBytes, calcTrafficUsagePercent } from '../utils/traffic.js'
 
 export const DEFAULT_SERVER_CARD_CONFIG = {
@@ -128,6 +129,7 @@ export function useServerCardData(props) {
       percent: (usedBytes / limitBytes) * 100
     }
   })
+  const trafficWarning = computed(() => getTrafficWarning(props.server))
 
   const trafficUsagePercent = computed(() => trafficLimitSummary.value ? trafficLimitSummary.value.percent : 0)
   const trafficUsagePercentText = computed(() => trafficUsagePercent.value.toFixed(2))
@@ -411,8 +413,8 @@ export function useServerCardData(props) {
         lossHeight: hasLoss ? 84 : 25,
         pingColor: hasPing ? getPingColor(ping) : 'var(--accent-red)',
         lossColor: offline ? 'var(--accent-red)' : getLossColor(loss),
-        pingOpacity: hasPing ? 0.94 : 0.52,
-        lossOpacity: hasLoss ? 0.94 : (offline ? 0.52 : 0.42),
+        pingOpacity: hasPing ? 0.9 : 0.54,
+        lossOpacity: hasLoss ? (loss <= 0 ? 0.36 : 0.92) : (offline ? 0.54 : 0.36),
         pingTooltip: formatBucketTooltip(timestamp, pingSummary),
         lossTooltip: formatBucketTooltip(timestamp, lossSummary)
       }
@@ -429,6 +431,7 @@ export function useServerCardData(props) {
         normalizeProbeMetricValue(props.server[def.lossField]) === 100 ? null : getLatestSeriesValue(pingSeries, null)
       ),
       averageLoss: getAverageSeriesValue(lossSeries, props.server[def.lossField]),
+      jitterMs: calcPingJitterMs(points),
       title: hasMeasuredPoint ? '' : `${label} ${trans.value.offline}`,
       points
     }
@@ -467,6 +470,7 @@ export function useServerCardData(props) {
     hasSwapData,
     diskPercent,
     trafficLimitSummary,
+    trafficWarning,
     trafficUsagePercent,
     trafficUsagePercentText,
     trafficLimitPercentText,

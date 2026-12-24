@@ -4,28 +4,50 @@
 
 /* CSS Variables - 核心变量重定义 */
 body.light {
-  --bg-primary: #f5f5f0;
-  --bg-secondary: rgba(232, 232, 224, 0.6);
-  --bg-card: rgba(250, 250, 245, 0.6);
-  --bg-hover: rgba(240, 240, 232, 0.6);
-  --bg-card-solid: #fafaf5;
-  --bg-hover-solid: #f0f0e8;
-  --border-color: #d4d4c8;
+  --bg-primary: #f2f1eb;
+  --bg-secondary: rgba(232, 231, 223, 0.6);
+  --bg-card: rgba(252, 252, 249, 0.72);
+  --bg-hover: rgba(242, 241, 234, 0.72);
+  --bg-card-solid: #fcfcf9;
+  --bg-hover-solid: #f2f1ea;
+  --border-color: #d8d7cc;
   --border-active: #b8b8a8;
-  --text-primary: #2c2c2c;
-  --text-secondary: #5c5c5c;
-  --text-muted: rgba(10, 14, 20, 0.8);
-  --accent-green: #1a7f5a;
-  --accent-blue: #2563eb;
+  --text-primary: #1c1c19;
+  --text-secondary: #57564f;
+  --text-muted: rgba(28, 28, 25, 0.68);
+  --accent-green: #167c59;
+  --accent-blue: #295fd6;
   --accent-purple: #7c3aed;
   --accent-pink: #db2777;
-  --accent-yellow: #d97706;
-  --accent-red: #dc2626;
-  --accent-cyan: #0d9488;
+  --accent-yellow: #c7710a;
+  --accent-red: #cc2d2d;
+  --accent-cyan: #0e867c;
   --input-bg: #ffffff;
   --input-border: #d4d4c8;
   --color-inherit: #fff;
   --color-active: #000;
+
+  /* Compact Precision Card Tokens (Light) */
+  --cfsm-card-bg: #fcfcf9;
+  --cfsm-card-border: rgba(28, 28, 24, 0.09);
+  --cfsm-card-border-hover: rgba(28, 28, 24, 0.18);
+  --cfsm-card-shadow: 0 1px 2px rgba(24, 24, 20, 0.035), 0 6px 16px -8px rgba(24, 24, 20, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --cfsm-card-shadow-hover: 0 2px 6px rgba(24, 24, 20, 0.05), 0 12px 26px -10px rgba(24, 24, 20, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --cfsm-tray-bg: rgba(28, 28, 24, 0.028);
+  --cfsm-tray-border: rgba(28, 28, 24, 0.065);
+  --cfsm-divider: rgba(28, 28, 24, 0.075);
+  --cfsm-track-bg: rgba(28, 28, 24, 0.08);
+  --cfsm-badge-bg: rgba(28, 28, 24, 0.055);
+  --cfsm-text-muted: #8a887e;
+  --cfsm-v4-bg: rgba(41, 95, 214, 0.085);
+  --cfsm-v4-text: #2251b8;
+  --cfsm-v6-bg: rgba(14, 134, 124, 0.095);
+  --cfsm-v6-text: #0f7068;
+  --cfsm-ok-bg: rgba(22, 124, 89, 0.11);
+  --cfsm-warn-bg: rgba(199, 113, 10, 0.11);
+  --cfsm-err-bg: rgba(204, 45, 45, 0.1);
+  --cfsm-tooltip-bg: #1f1f1c;
+  --cfsm-tooltip-text: #fafaf7;
 }
 
 /* Scanline Effect - 浅色主题使用更淡的扫描线 */
@@ -61,6 +83,10 @@ body.light .modal-dialog {
 /* Card Hover - 浅色主题使用更淡的阴影 */
 body.light .server-card:hover {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+body.light .server-card.server-card-compact:hover {
+  box-shadow: var(--cfsm-card-shadow-hover);
 }
 
 body.light .chart-card:hover {
