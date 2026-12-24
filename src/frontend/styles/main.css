@@ -2168,7 +2168,51 @@ body::before {
     font-size: 11.5px;
 }
 
-@container (max-width: 390px) {
+@container (max-width: 410px) {
+    .three-net-matrix {
+        --spark-w: clamp(58px, calc((100cqi - 39px) / 2 - 62px), 124px);
+        row-gap: 2px;
+        font-size: 11px;
+    }
+    .three-net-matrix-shared {
+        grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .three-net-matrix-split {
+        --spark-w: clamp(46px, calc((100cqi - 16px) / 2 - 86px), 112px);
+    }
+    .three-net-isp {
+        font-size: 10.5px;
+    }
+    .three-net-isp-inline {
+        width: 24px;
+        font-size: 10.5px;
+    }
+    .three-net-cell {
+        gap: 4px;
+    }
+    .three-net-cell-left {
+        padding-left: 2px;
+        padding-right: 6px;
+    }
+    .three-net-cell-right {
+        padding-left: 6px;
+    }
+    .three-net-ms,
+    .three-net-jitter {
+        width: 34px;
+        font-size: 10.5px;
+    }
+    .three-net-spark {
+        gap: 1px;
+        height: 11px;
+    }
+    .three-net-loss-ring svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+@container (max-width: 280px) {
     .three-net-matrix {
         display: none;
     }
@@ -5430,6 +5474,33 @@ body.mikus-theme .mikus-stats-mascot-img {
 @media (max-width: 768px) {
     .container {
         padding: 8px;
+    }
+
+    .server-card.server-card-compact {
+        padding: 12px;
+        gap: 9px;
+    }
+
+    .compact-hardware {
+        gap: 10px;
+    }
+
+    .compact-disk {
+        padding-left: 8px;
+        gap: 5px;
+    }
+
+    .compact-network-row {
+        font-size: 10.5px;
+        gap: 4px 8px;
+    }
+
+    .compact-speed {
+        gap: 8px;
+    }
+
+    .three-net-tray {
+        padding: 7px 8px;
     }
 
     .nav-area {
