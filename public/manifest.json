@@ -1,1 +1,15 @@
-{"name": "CF-Server-Monitor Speed"}
+{
+  "name": "CF-Server-Monitor Speed",
+  "icons": [
+    {
+      "src": "favicon.png?v=0.1.2",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon.svg?v=0.1.2",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
