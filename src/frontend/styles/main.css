@@ -74,10 +74,14 @@
     --cfsm-track-bg: rgba(146, 160, 181, 0.15);
     --cfsm-badge-bg: rgba(146, 160, 181, 0.11);
     --cfsm-text-muted: #6e7d94;
-    --cfsm-v4-bg: rgba(88, 166, 255, 0.13);
+    --cfsm-v4-bg: rgba(88, 166, 255, 0.16);
+    --cfsm-v4-border: rgba(88, 166, 255, 0.34);
     --cfsm-v4-text: #79b8ff;
-    --cfsm-v6-bg: rgba(57, 210, 192, 0.13);
-    --cfsm-v6-text: #56dfd0;
+    --cfsm-v4-rail: rgba(88, 166, 255, 0.7);
+    --cfsm-v6-bg: rgba(244, 114, 182, 0.16);
+    --cfsm-v6-border: rgba(244, 114, 182, 0.34);
+    --cfsm-v6-text: #f472b6;
+    --cfsm-v6-rail: rgba(244, 114, 182, 0.72);
     --cfsm-ok-bg: rgba(0, 212, 170, 0.14);
     --cfsm-warn-bg: rgba(255, 184, 112, 0.15);
     --cfsm-err-bg: rgba(248, 81, 73, 0.16);
@@ -1782,40 +1786,51 @@ body::before {
 .stack-pill {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
     padding: 2px 6px;
     border-radius: 5px;
     font-family: var(--terminal-font);
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.25;
 }
 
 .stack-pill-v4 {
     background: var(--cfsm-v4-bg);
     color: var(--cfsm-v4-text);
+    border: 1px solid var(--cfsm-v4-border);
 }
 
 .stack-pill-v6 {
     background: var(--cfsm-v6-bg);
     color: var(--cfsm-v6-text);
+    border: 1px solid var(--cfsm-v6-border);
 }
 
 .stack-pill-dual {
-    background: var(--cfsm-badge-bg);
+    display: inline-flex;
+    align-items: center;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--cfsm-divider);
+    font-family: var(--terminal-font);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
 }
 
-.stack-pill-dual .stack-v4 {
+.stack-half {
+    padding: 2px 6px;
+}
+
+.stack-half-v4 {
+    background: var(--cfsm-v4-bg);
     color: var(--cfsm-v4-text);
 }
 
-.stack-pill-dual .stack-sep {
-    color: var(--cfsm-text-muted);
-    opacity: 0.55;
-}
-
-.stack-pill-dual .stack-v6 {
+.stack-half-v6 {
+    background: var(--cfsm-v6-bg);
     color: var(--cfsm-v6-text);
+    border-left: 1px solid var(--cfsm-divider);
 }
 
 .status-dot-live {
@@ -2087,12 +2102,12 @@ body::before {
 
 .three-net-cell-v4 {
     padding-left: 8px;
-    border-left: 2px solid color-mix(in srgb, var(--cfsm-v4-text) 35%, transparent);
+    border-left: 2px solid var(--cfsm-v4-rail);
 }
 
 .three-net-cell-v6 {
     padding-left: 10px;
-    border-left: 2px solid color-mix(in srgb, var(--cfsm-v6-text) 38%, transparent);
+    border-left: 2px solid var(--cfsm-v6-rail);
 }
 
 .three-net-ms {

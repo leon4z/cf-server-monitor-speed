@@ -12,8 +12,8 @@
         <span v-if="displayName.meta" class="compact-host-meta">{{ displayName.meta }}</span>
       </div>
       <div class="compact-status-group">
-        <span v-if="hasPublicIPv4 && hasPublicIPv6" class="stack-pill stack-pill-dual">
-          <span class="stack-v4">v4</span><span class="stack-sep">/</span><span class="stack-v6">v6</span>
+        <span v-if="hasPublicIPv4 && hasPublicIPv6" class="stack-pill-dual">
+          <span class="stack-half stack-half-v4">v4</span><span class="stack-half stack-half-v6">v6</span>
         </span>
         <span v-else-if="hasPublicIPv4" class="stack-pill stack-pill-v4">IPv4</span>
         <span v-else-if="hasPublicIPv6" class="stack-pill stack-pill-v6">IPv6</span>

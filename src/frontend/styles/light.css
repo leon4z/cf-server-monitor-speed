@@ -39,10 +39,14 @@ body.light {
   --cfsm-track-bg: rgba(28, 28, 24, 0.08);
   --cfsm-badge-bg: rgba(28, 28, 24, 0.055);
   --cfsm-text-muted: #8a887e;
-  --cfsm-v4-bg: rgba(41, 95, 214, 0.085);
-  --cfsm-v4-text: #2251b8;
-  --cfsm-v6-bg: rgba(14, 134, 124, 0.095);
-  --cfsm-v6-text: #0f7068;
+  --cfsm-v4-bg: rgba(37, 99, 235, 0.12);
+  --cfsm-v4-border: rgba(37, 99, 235, 0.28);
+  --cfsm-v4-text: #1d4ed8;
+  --cfsm-v4-rail: rgba(37, 99, 235, 0.62);
+  --cfsm-v6-bg: rgba(190, 24, 93, 0.11);
+  --cfsm-v6-border: rgba(190, 24, 93, 0.28);
+  --cfsm-v6-text: #be185d;
+  --cfsm-v6-rail: rgba(190, 24, 93, 0.62);
   --cfsm-ok-bg: rgba(22, 124, 89, 0.11);
   --cfsm-warn-bg: rgba(199, 113, 10, 0.11);
   --cfsm-err-bg: rgba(204, 45, 45, 0.1);
