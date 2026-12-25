@@ -12,11 +12,11 @@
         <span v-if="displayName.meta" class="compact-host-meta">{{ displayName.meta }}</span>
       </div>
       <div class="compact-status-group">
-        <span v-if="hasPublicIPv4 && hasPublicIPv6" class="stack-pill-dual">
+        <span v-if="stackBadge === 'dual'" class="stack-pill-dual">
           <span class="stack-half stack-half-v4">v4</span><span class="stack-half stack-half-v6">v6</span>
         </span>
-        <span v-else-if="hasPublicIPv4" class="stack-pill stack-pill-v4">IPv4</span>
-        <span v-else-if="hasPublicIPv6" class="stack-pill stack-pill-v6">IPv6</span>
+        <span v-else-if="stackBadge === 'v4'" class="stack-pill stack-pill-v4">IPv4</span>
+        <span v-else-if="stackBadge === 'v6'" class="stack-pill stack-pill-v6">IPv6</span>
         <span v-if="isOnline" class="status-dot-live" :title="statusText" :aria-label="statusText"></span>
         <span v-else class="status-pill-offline">{{ statusText }}</span>
       </div>
@@ -106,7 +106,7 @@
 import { computed } from 'vue'
 import ServerLatencyPanel from './ServerLatencyPanel.vue'
 import { DEFAULT_SERVER_CARD_CONFIG, useServerCardData } from '../composables/useServerCardData'
-import { splitServerDisplayName } from '../utils/serverCardFormat'
+import { resolveServerStackBadge, splitServerDisplayName } from '../utils/serverCardFormat'
 
 const props = defineProps({
   server: {
@@ -166,6 +166,13 @@ const {
 } = useServerCardData(props)
 
 const displayName = computed(() => splitServerDisplayName(props.server.name))
+
+const stackBadge = computed(() => resolveServerStackBadge({
+  showThreeNetDetails: Boolean(props.sysConfig.show_three_net_details),
+  reportedProbes: pingList.value,
+  hasPublicIPv4: hasPublicIPv4.value,
+  hasPublicIPv6: hasPublicIPv6.value
+}))
 
 const hasOptionalMeta = computed(() => (
   Boolean((props.sysConfig.show_price && priceText.value) ||

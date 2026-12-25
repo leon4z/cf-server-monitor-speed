@@ -68,6 +68,25 @@ export function getThinLossBarStyle(point) {
   }
 }
 
+export function resolveServerStackBadge({
+  showThreeNetDetails = true,
+  reportedProbes = [],
+  hasPublicIPv4 = false,
+  hasPublicIPv6 = false
+} = {}) {
+  if (showThreeNetDetails && Array.isArray(reportedProbes) && reportedProbes.length > 0) {
+    const hasV4Probe = reportedProbes.some(item => V4_PROBE_KEYS.has(item?.key))
+    const hasV6Probe = reportedProbes.some(item => V6_PROBE_KEYS.has(item?.key))
+    if (hasV4Probe && hasV6Probe) return 'dual'
+    if (hasV4Probe) return 'v4'
+    if (hasV6Probe) return 'v6'
+  }
+  if (hasPublicIPv4 && hasPublicIPv6) return 'dual'
+  if (hasPublicIPv4) return 'v4'
+  if (hasPublicIPv6) return 'v6'
+  return ''
+}
+
 export function buildLatencyMatrix(rows) {
   const list = Array.isArray(rows) ? rows.filter(Boolean) : []
   const v4Rows = list.filter(row => V4_PROBE_KEYS.has(row.key))

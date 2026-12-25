@@ -7,6 +7,7 @@ import {
   formatCompactProbeLabel,
   formatLossRingValue,
   getThinLossBarStyle,
+  resolveServerStackBadge,
   splitServerDisplayName
 } from '../src/frontend/utils/serverCardFormat.js'
 
@@ -63,6 +64,46 @@ test('getThinLossBarStyle keeps 0% subtle and highlights loss spikes at full tra
     background: 'var(--accent-red)',
     opacity: 0.48
   })
+})
+
+test('resolveServerStackBadge prefers active probe stack over NAT64/unmonitored IP fields', () => {
+  // us14: IPv6-only host whose NAT64 egress causes ip_v4='1'
+  assert.equal(resolveServerStackBadge({
+    showThreeNetDetails: true,
+    reportedProbes: [{ key: 'node_1' }, { key: 'node_2' }, { key: 'node_3' }],
+    hasPublicIPv4: true,
+    hasPublicIPv6: true
+  }), 'v6')
+
+  // tw1: IPv4-monitored host with unmonitored v6
+  assert.equal(resolveServerStackBadge({
+    showThreeNetDetails: true,
+    reportedProbes: [{ key: 'ct' }, { key: 'cu' }, { key: 'cm' }],
+    hasPublicIPv4: true,
+    hasPublicIPv6: true
+  }), 'v4')
+
+  // Dual-stack host (even if v4 probes are currently timing out, they remain in reportedProbes)
+  assert.equal(resolveServerStackBadge({
+    showThreeNetDetails: true,
+    reportedProbes: [{ key: 'ct' }, { key: 'node_1' }],
+    hasPublicIPv4: true,
+    hasPublicIPv6: true
+  }), 'dual')
+
+  // Fallback to reported IP flags when probe details are disabled or empty
+  assert.equal(resolveServerStackBadge({
+    showThreeNetDetails: false,
+    reportedProbes: [{ key: 'node_1' }],
+    hasPublicIPv4: true,
+    hasPublicIPv6: true
+  }), 'dual')
+  assert.equal(resolveServerStackBadge({
+    showThreeNetDetails: true,
+    reportedProbes: [],
+    hasPublicIPv4: false,
+    hasPublicIPv6: true
+  }), 'v6')
 })
 
 test('buildLatencyMatrix pairs dual-stack routes with shared ISP column and keeps single-stack routes in single mode', () => {
