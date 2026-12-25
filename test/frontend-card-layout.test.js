@@ -6,6 +6,7 @@ import {
   calcPingJitterMs,
   formatCompactProbeLabel,
   formatLossRingValue,
+  getThinLossBarStyle,
   splitServerDisplayName
 } from '../src/frontend/utils/serverCardFormat.js'
 
@@ -44,6 +45,24 @@ test('formatLossRingValue formats zero, sub-1%, integer, and missing packet loss
   assert.deepEqual(formatLossRingValue(5), { percent: 5, text: '5', isZero: false, hasValue: true })
   assert.deepEqual(formatLossRingValue(83.4), { percent: 83.4, text: '83', isZero: false, hasValue: true })
   assert.deepEqual(formatLossRingValue(null), { percent: null, text: '--', isZero: false, hasValue: false })
+})
+
+test('getThinLossBarStyle keeps 0% subtle and highlights loss spikes at full track height', () => {
+  assert.deepEqual(getThinLossBarStyle({ loss: 0, lossColor: 'var(--accent-green)' }), {
+    height: '55%',
+    background: 'var(--accent-green)',
+    opacity: 0.28
+  })
+  assert.deepEqual(getThinLossBarStyle({ loss: 5, lossColor: 'var(--accent-yellow)' }), {
+    height: '100%',
+    background: 'var(--accent-yellow)',
+    opacity: 0.92
+  })
+  assert.deepEqual(getThinLossBarStyle({ loss: null, lossColor: 'var(--accent-red)' }), {
+    height: '55%',
+    background: 'var(--accent-red)',
+    opacity: 0.48
+  })
 })
 
 test('buildLatencyMatrix pairs dual-stack routes with shared ISP column and keeps single-stack routes in single mode', () => {

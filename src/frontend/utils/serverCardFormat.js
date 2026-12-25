@@ -50,6 +50,24 @@ export function formatLossRingValue(loss) {
   return { percent: pct, text: String(Math.min(100, Math.round(pct))), isZero: false, hasValue: true }
 }
 
+export function getThinLossBarStyle(point) {
+  const loss = point?.loss
+  const hasLoss = typeof loss === 'number' && Number.isFinite(loss)
+  if (!hasLoss) {
+    return {
+      height: '55%',
+      background: point?.lossColor || 'var(--accent-red)',
+      opacity: 0.48
+    }
+  }
+  const isZero = loss <= 0
+  return {
+    height: isZero ? '55%' : '100%',
+    background: point?.lossColor || 'var(--accent-green)',
+    opacity: isZero ? 0.28 : 0.92
+  }
+}
+
 export function buildLatencyMatrix(rows) {
   const list = Array.isArray(rows) ? rows.filter(Boolean) : []
   const v4Rows = list.filter(row => V4_PROBE_KEYS.has(row.key))

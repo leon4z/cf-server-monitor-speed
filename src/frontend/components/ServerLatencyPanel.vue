@@ -5,12 +5,34 @@
       <template v-for="row in matrix.rows" :key="row.key">
         <div v-if="matrix.sharedLabel" class="three-net-isp">{{ row.label }}</div>
 
-        <!-- Left column: Dual IPv4 or Single-stack Ping -->
-        <div class="three-net-cell three-net-cell-left">
+        <!-- Left column: Dual IPv4 (dual-track ping + loss) or Single-stack Ping -->
+        <div :class="['three-net-cell', 'three-net-cell-left', { 'three-net-cell-v4': matrix.mode === 'dual' }]">
           <template v-if="row.left">
             <span v-if="!matrix.sharedLabel" class="three-net-isp-inline">{{ row.leftLabel }}</span>
             <strong class="three-net-ms" :style="{ color: getPingColor(row.left.latestPing) }">{{ formatPingValue(row.left.latestPing) }}</strong>
-            <div class="three-net-spark">
+            <div v-if="matrix.mode === 'dual'" class="three-net-dual-tracks">
+              <div class="three-net-spark three-net-spark-ping">
+                <span
+                  v-for="(point, index) in row.left.points"
+                  :key="'p-' + index"
+                  class="three-net-bucket"
+                  :data-tooltip="point.pingTooltip"
+                >
+                  <span class="three-net-bucket-fill" :style="{ height: point.pingHeight + '%', background: point.pingColor, opacity: point.pingOpacity }"></span>
+                </span>
+              </div>
+              <div class="three-net-spark three-net-spark-loss">
+                <span
+                  v-for="(point, index) in row.left.points"
+                  :key="'l-' + index"
+                  class="three-net-bucket"
+                  :data-tooltip="point.lossTooltip"
+                >
+                  <span class="three-net-bucket-fill" :style="getThinLossBarStyle(point)"></span>
+                </span>
+              </div>
+            </div>
+            <div v-else class="three-net-spark">
               <span
                 v-for="(point, index) in row.left.points"
                 :key="index"
@@ -55,20 +77,32 @@
           </template>
         </div>
 
-        <!-- Right column: Dual IPv6 or Single-stack Jitter + Loss -->
-        <div class="three-net-cell three-net-cell-right">
+        <!-- Right column: Dual IPv6 (dual-track ping + loss) or Single-stack Jitter + Loss -->
+        <div :class="['three-net-cell', 'three-net-cell-right', { 'three-net-cell-v6': matrix.mode === 'dual' }]">
           <template v-if="matrix.mode === 'dual' && row.right">
             <span v-if="!matrix.sharedLabel" class="three-net-isp-inline">{{ row.rightLabel }}</span>
             <strong class="three-net-ms" :style="{ color: getPingColor(row.right.latestPing) }">{{ formatPingValue(row.right.latestPing) }}</strong>
-            <div class="three-net-spark">
-              <span
-                v-for="(point, index) in row.right.points"
-                :key="index"
-                class="three-net-bucket"
-                :data-tooltip="point.pingTooltip"
-              >
-                <span class="three-net-bucket-fill" :style="{ height: point.pingHeight + '%', background: point.pingColor, opacity: point.pingOpacity }"></span>
-              </span>
+            <div class="three-net-dual-tracks">
+              <div class="three-net-spark three-net-spark-ping">
+                <span
+                  v-for="(point, index) in row.right.points"
+                  :key="'p-' + index"
+                  class="three-net-bucket"
+                  :data-tooltip="point.pingTooltip"
+                >
+                  <span class="three-net-bucket-fill" :style="{ height: point.pingHeight + '%', background: point.pingColor, opacity: point.pingOpacity }"></span>
+                </span>
+              </div>
+              <div class="three-net-spark three-net-spark-loss">
+                <span
+                  v-for="(point, index) in row.right.points"
+                  :key="'l-' + index"
+                  class="three-net-bucket"
+                  :data-tooltip="point.lossTooltip"
+                >
+                  <span class="three-net-bucket-fill" :style="getThinLossBarStyle(point)"></span>
+                </span>
+              </div>
             </div>
             <span
               class="three-net-loss-ring three-net-tooltip-right"
@@ -161,7 +195,27 @@
           <template v-if="row.left">
             <span class="three-net-isp-inline">{{ row.leftLabel }}</span>
             <strong class="three-net-ms" :style="{ color: getPingColor(row.left.latestPing) }">{{ formatPingValue(row.left.latestPing) }}</strong>
-            <div class="three-net-spark three-net-spark-fluid">
+            <div v-if="matrix.mode === 'dual'" class="three-net-dual-tracks three-net-dual-tracks-fluid">
+              <div class="three-net-spark three-net-spark-fluid three-net-spark-ping">
+                <span
+                  v-for="(point, index) in row.left.points"
+                  :key="'mp-' + index"
+                  class="three-net-bucket"
+                >
+                  <span class="three-net-bucket-fill" :style="{ height: point.pingHeight + '%', background: point.pingColor, opacity: point.pingOpacity }"></span>
+                </span>
+              </div>
+              <div class="three-net-spark three-net-spark-fluid three-net-spark-loss">
+                <span
+                  v-for="(point, index) in row.left.points"
+                  :key="'ml-' + index"
+                  class="three-net-bucket"
+                >
+                  <span class="three-net-bucket-fill" :style="getThinLossBarStyle(point)"></span>
+                </span>
+              </div>
+            </div>
+            <div v-else class="three-net-spark three-net-spark-fluid">
               <span
                 v-for="(point, index) in row.left.points"
                 :key="index"
@@ -207,14 +261,25 @@
           <template v-if="matrix.mode === 'dual' && row.right">
             <span class="three-net-isp-inline">{{ row.rightLabel }}</span>
             <strong class="three-net-ms" :style="{ color: getPingColor(row.right.latestPing) }">{{ formatPingValue(row.right.latestPing) }}</strong>
-            <div class="three-net-spark three-net-spark-fluid">
-              <span
-                v-for="(point, index) in row.right.points"
-                :key="index"
-                class="three-net-bucket"
-              >
-                <span class="three-net-bucket-fill" :style="{ height: point.pingHeight + '%', background: point.pingColor, opacity: point.pingOpacity }"></span>
-              </span>
+            <div class="three-net-dual-tracks three-net-dual-tracks-fluid">
+              <div class="three-net-spark three-net-spark-fluid three-net-spark-ping">
+                <span
+                  v-for="(point, index) in row.right.points"
+                  :key="'mrp-' + index"
+                  class="three-net-bucket"
+                >
+                  <span class="three-net-bucket-fill" :style="{ height: point.pingHeight + '%', background: point.pingColor, opacity: point.pingOpacity }"></span>
+                </span>
+              </div>
+              <div class="three-net-spark three-net-spark-fluid three-net-spark-loss">
+                <span
+                  v-for="(point, index) in row.right.points"
+                  :key="'mrl-' + index"
+                  class="three-net-bucket"
+                >
+                  <span class="three-net-bucket-fill" :style="getThinLossBarStyle(point)"></span>
+                </span>
+              </div>
             </div>
             <span class="three-net-loss-ring">
               <svg width="20" height="20" viewBox="0 0 24 24">
@@ -308,7 +373,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { buildLatencyMatrix, formatLossRingValue } from '../utils/serverCardFormat'
+import { buildLatencyMatrix, formatLossRingValue, getThinLossBarStyle } from '../utils/serverCardFormat'
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 9.4
 
